@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TikTok Shop Analyzer</title>
+    <style>
+      :root {
+        --bg: #0b0d12;
+        --bg-gradient: radial-gradient(circle at 10% 0%, #1b2450 0%, #0b0d12 45%);
+        --panel: #141925;
+        --panel-border: #242d3f;
+        --text: #e8eefc;
+        --muted: #99a5bf;
+        --green: #20d28e;
+        --orange: #ffb547;
+        --red: #ff6464;
+        --accent: #6d8dff;
+        --accent-2: #4ad1ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+        background: var(--bg);
+        background-image: var(--bg-gradient);
+        color: var(--text);
+      }
+
+      .container {
+        width: min(1100px, 92%);
+        margin: 36px auto 48px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+
+      .subtitle {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .refresh-meta {
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      .refresh-btn {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: white;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        cursor: pointer;
+        box-shadow: 0 8px 22px rgba(60, 108, 255, 0.35);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      }
+
+      .clear-btn {
+        background: transparent;
+        color: #d6def0;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid #3a455f;
+        cursor: pointer;
+        transition: background 0.18s ease, border-color 0.18s ease;
+      }
+
+      .clear-btn:hover {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: #546488;
+      }
+
+      .refresh-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 26px rgba(60, 108, 255, 0.42);
+        filter: brightness(1.06);
+      }
+
+      .refresh-btn:active {
+        transform: translateY(0);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 14px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-3px);
+        border-color: #384768;
+        box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+      }
+
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .rank {
+        font-size: 0.85rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .source-badge {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid #3d4a67;
+        color: #d8e3ff;
+        background: rgba(109, 141, 255, 0.14);
+      }
+
+      .product-name {
+        margin: 0;
+        font-size: 1.08rem;
+        line-height: 1.35;
+      }
+
+      .score-pill {
+        font-size: 0.78rem;
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-weight: 700;
+      }
+
+      .score-green {
+        color: #002114;
+        background: var(--green);
+        box-shadow: 0 0 0 1px rgba(10, 33, 23, 0.35) inset;
+      }
+
+      .score-orange {
+        color: #372000;
+        background: var(--orange);
+        box-shadow: 0 0 0 1px rgba(55, 32, 0, 0.28) inset;
+      }
+
+      .score-red {
+        color: #330909;
+        background: var(--red);
+        box-shadow: 0 0 0 1px rgba(51, 9, 9, 0.25) inset;
+      }
+
+      .kv {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .block {
+        margin-top: 2px;
+      }
+
+      .label {
+        color: #c9d2e3;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+
+      .value {
+        color: var(--text);
+        line-height: 1.4;
+      }
+
+      @media (max-width: 640px) {
+        .container {
+          width: min(1120px, 94%);
+          margin-top: 24px;
+        }
+
+        h1 {
+          font-size: 1.25rem;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <section class="header">
+        <div>
+          <h1>TikTok Shop Analyzer - Top Produits</h1>
+          <div class="subtitle">Classement enrichi Claude, trié par local_score (desc).</div>
+        </div>
+        <div class="header-actions">
+          <div class="refresh-meta">
+            {% if refreshed %}Données rechargées à {{ refreshed_at }}{% else %}Dernière vue: {{ refreshed_at }}{% endif %}
+          </div>
+          <form action="/refresh" method="post">
+            <button type="submit" class="refresh-btn">Recharger les données</button>
+          </form>
+          <form action="/clear-cache" method="post">
+            <button type="submit" class="clear-btn">Vider cache Claude</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="grid">
+        {% for p in products %}
+        <article class="card">
+          <div class="meta">
+            <span class="rank">#{{ p.rank }}</span>
+            <span class="source-badge">{{ p.ai_source }}</span>
+            <span class="score-pill {{ p.score_color }}">Score {{ "%.2f"|format(p.local_score) }}</span>
+          </div>
+
+          <h2 class="product-name">{{ p.name }}</h2>
+          <div class="kv">Claude confidence: {{ p.claude_confidence }}/99</div>
+          <div class="kv">Commission : {{ "%.2f"|format(p.commission_euros)|replace(".", ",") }} €/vente</div>
+
+          <div class="block">
+            <div class="label">Market fit</div>
+            <div class="value">{{ p.market_fit_note }}</div>
+          </div>
+
+          <div class="block">
+            <div class="label">Risk</div>
+            <div class="value">{{ p.risk_note }}</div>
+          </div>
+
+          <div class="block">
+            <div class="label">Recommendation</div>
+            <div class="value">{{ p.recommendation }}</div>
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>
+
